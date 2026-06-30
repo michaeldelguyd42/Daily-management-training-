@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Management — Learn the Board, Keep It for Good</title>
+<meta name="description" content="An interactive, retention-focused training module for sales managers: read the dispatch board's colors, manage rep availability, dispatch same-days, reassign leads without scattering them, and run the daily reports." />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#141c28" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Daily Management — Learn the Board" />
+<meta property="og:description" content="An interactive, retention-focused training module for running the dispatch board." />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23141c28'/><rect x='6' y='6' width='8' height='8' rx='2' fill='%231e9e5a'/><rect x='18' y='6' width='8' height='8' rx='2' fill='%232f6fed'/><rect x='6' y='18' width='8' height='8' rx='2' fill='%23d99a14'/><rect x='18' y='18' width='8' height='8' rx='2' fill='%23e0533d'/></svg>" />
+<noscript><style>.recall .ans,.scenario .move{max-height:none !important;}.recall>button .chev{display:none;}</style></noscript>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141c28; --ink-2:#1d2937;
+    --page:#eef1f5; --surface:#ffffff; --line:#dce2ea;
+    --text:#1a2230; --muted:#5c6675;
+    --done:#1e9e5a;        --done-bg:#e7f5ee;
+    --dispatched:#2f6fed;  --dispatched-bg:#e8f0fe;
+    --confirmed:#d99a14;   --confirmed-bg:#fbf2da;
+    --unconfirmed:#e0533d; --unconfirmed-bg:#fce9e5;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(20,28,40,.06), 0 8px 24px rgba(20,28,40,.06);
+    --display:"Space Grotesk", system-ui, sans-serif;
+    --body:"Inter", system-ui, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; background:var(--page); color:var(--text); font-family:var(--body); font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased;}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto;} *{animation:none !important; transition:none !important;} }
+
+  /* top bar */
+  .topbar{position:sticky; top:0; z-index:50; background:rgba(20,28,40,.92); backdrop-filter:blur(8px); border-bottom:1px solid #0d141d; color:#fff;}
+  .topbar .wrap{max-width:1080px; margin:0 auto; padding:12px 22px; display:flex; align-items:center; gap:18px; justify-content:space-between;}
+  .brand{display:flex; align-items:center; gap:11px; min-width:0;}
+  .brand .dot{width:13px; height:13px; border-radius:3px; background:linear-gradient(135deg,var(--done),var(--dispatched)); box-shadow:0 0 0 4px rgba(47,111,237,.18); flex:none;}
+  .brand b{font-family:var(--display); font-weight:700; letter-spacing:.2px; font-size:15px; white-space:nowrap;}
+  .brand span{font-family:var(--mono); font-size:11px; color:#94a3b8; white-space:nowrap;}
+  .navlinks{display:flex; gap:4px; flex-wrap:wrap;}
+  .navlinks a{font-family:var(--mono); font-size:12px; font-weight:500; color:#aeb9c6; text-decoration:none; padding:6px 9px; border-radius:7px; transition:background .15s, color .15s;}
+  .navlinks a:hover{background:#243245; color:#fff;}
+  .navlinks a:focus-visible{outline:2px solid var(--dispatched); outline-offset:2px;}
+  @media(max-width:760px){ .navlinks{display:none;} }
+
+  main{max-width:1080px; margin:0 auto; padding:0 22px 90px;}
+  section{scroll-margin-top:74px;}
+
+  /* hero */
+  .hero{background:radial-gradient(1200px 380px at 80% -120px, rgba(47,111,237,.20), transparent 60%), linear-gradient(180deg,var(--ink),var(--ink-2)); color:#fff; border-radius:0 0 26px 26px; padding:46px 36px 40px; margin-bottom:26px; position:relative; overflow:hidden;}
+  .eyebrow{font-family:var(--mono); font-size:12px; letter-spacing:2px; text-transform:uppercase; color:#7fa6f5; margin:0 0 14px;}
+  .hero h1{font-family:var(--display); font-weight:700; font-size:clamp(30px, 5.4vw, 50px); line-height:1.04; margin:0 0 16px; letter-spacing:-.5px; max-width:16ch;}
+  .hero h1 em{color:var(--confirmed); font-style:normal;}
+  .hero .lede{font-size:clamp(15px,2.4vw,18px); color:#c4cdd9; max-width:54ch; margin:0;}
+  .hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:34px; align-items:center;}
+  @media(max-width:820px){ .hero-grid{grid-template-columns:1fr; gap:28px;} .hero{padding:38px 24px 32px;} }
+
+  /* mini board */
+  .board{background:#0f1822; border:1px solid #243245; border-radius:16px; padding:16px 16px 18px; box-shadow:0 18px 40px rgba(0,0,0,.35);}
+  .board-head{display:flex; align-items:center; justify-content:space-between; font-family:var(--mono); font-size:11px; color:#8595a8; margin-bottom:12px;}
+  .board-head .live{display:flex; align-items:center; gap:6px; color:#cdd6e2;}
+  .board-head .live i{width:7px; height:7px; border-radius:50%; background:var(--done); animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .timecols{display:grid; grid-template-columns:62px repeat(6,1fr); gap:4px; font-family:var(--mono); font-size:9px; color:#5e6c7e; margin-bottom:6px;}
+  .timecols span{text-align:center;} .timecols span:first-child{text-align:left;}
+  .repline{display:grid; grid-template-columns:62px repeat(6,1fr); gap:4px; align-items:center; margin-bottom:6px;}
+  .repname{font-family:var(--mono); font-size:10px; color:#aeb9c6;}
+  .slot{height:24px; border-radius:5px; background:#1a2733;}
+  .blk{height:24px; border-radius:5px;}
+  .blk.done{background:var(--done);} .blk.dispatched{background:var(--dispatched);}
+  .blk.confirmed{background:var(--confirmed);} .blk.unconfirmed{background:var(--unconfirmed);}
+  .blk.drive{background:repeating-linear-gradient(45deg,#0a0f15,#0a0f15 4px,#1a2027 4px,#1a2027 8px); border:1px solid #2a3744;}
+  .blk.span2{grid-column:span 2;}
+  .legend{display:flex; flex-wrap:wrap; gap:7px 14px; margin-top:14px; padding-top:13px; border-top:1px solid #243245;}
+  .legend .item{display:flex; align-items:center; gap:7px; font-family:var(--mono); font-size:10.5px; color:#c4cdd9;}
+  .legend .sw{width:13px; height:13px; border-radius:3px; flex:none;}
+  .sw.done{background:var(--done);} .sw.dispatched{background:var(--dispatched);}
+  .sw.confirmed{background:var(--confirmed);} .sw.unconfirmed{background:var(--unconfirmed);}
+  .sw.drive{background:repeating-linear-gradient(45deg,#0a0f15,#0a0f15 3px,#46535f 3px,#46535f 6px);}
+
+  /* how-to-use panel */
+  .howto{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px 24px; margin-bottom:34px; box-shadow:var(--shadow);}
+  .howto h2{font-family:var(--display); font-size:17px; margin:0 0 4px;}
+  .howto>p{margin:0 0 14px; color:var(--muted); font-size:14px;}
+  .loop{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  @media(max-width:680px){ .loop{grid-template-columns:1fr;} }
+  .loop .step{border:1px solid var(--line); border-radius:10px; padding:13px 14px; background:var(--page);}
+  .loop .step .k{font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;}
+  .loop .step.learn .k{color:var(--dispatched);} .loop .step.lp-recall .k{color:#a9760a;} .loop .step.apply .k{color:var(--done);}
+  .loop .step p{margin:5px 0 0; font-size:13.5px; color:var(--text);}
+
+  /* section headers */
+  .sec-head{display:flex; align-items:flex-start; gap:16px; margin:46px 0 20px;}
+  .sec-num{font-family:var(--mono); font-weight:700; font-size:13px; background:var(--ink); color:#fff; border-radius:9px; padding:8px 11px; flex:none; letter-spacing:1px; margin-top:4px;}
+  .sec-head h2{font-family:var(--display); font-weight:700; font-size:clamp(22px,3.6vw,30px); margin:0; letter-spacing:-.3px; line-height:1.15;}
+  .sec-head p{margin:6px 0 0; color:var(--muted); font-size:15px;}
+
+  /* cards */
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px; margin-bottom:18px; box-shadow:var(--shadow);}
+  .card h3{font-family:var(--display); font-weight:600; font-size:18px; margin:0 0 14px; display:flex; align-items:center; gap:9px; flex-wrap:wrap;}
+  .card h3 .tag{font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--dispatched); background:var(--dispatched-bg); padding:3px 7px; border-radius:5px;}
+
+  /* steps */
+  ol.steps{list-style:none; counter-reset:s; margin:0; padding:0;}
+  ol.steps li{counter-increment:s; position:relative; padding:9px 0 9px 42px; border-bottom:1px dashed var(--line);}
+  ol.steps li:last-child{border-bottom:none;}
+  ol.steps li::before{content:counter(s); position:absolute; left:0; top:8px; width:27px; height:27px; border-radius:8px; background:var(--page); color:var(--ink); border:1px solid var(--line); font-family:var(--mono); font-weight:700; font-size:12px; display:grid; place-items:center;}
+  .ui{font-family:var(--mono); font-size:.88em; background:#eef1f5; border:1px solid var(--line); border-radius:5px; padding:1px 6px; white-space:nowrap;}
+
+  /* callouts */
+  .callout{border-radius:11px; padding:15px 17px; margin:16px 0; border:1px solid; border-left-width:5px; font-size:14.5px;}
+  .callout .lbl{display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; margin-bottom:6px;}
+  .callout p{margin:0;} .callout .ic{font-size:15px; line-height:1;}
+  .note{background:var(--dispatched-bg); border-color:#bcd2fb; border-left-color:var(--dispatched);} .note .lbl{color:var(--dispatched);}
+  .tip{background:var(--confirmed-bg); border-color:#efdca6; border-left-color:var(--confirmed);} .tip .lbl{color:#a9760a;}
+  .warn{background:var(--unconfirmed-bg); border-color:#f4c2b8; border-left-color:var(--unconfirmed);} .warn .lbl{color:#c23b25;}
+  .check{background:var(--done-bg); border-color:#b6e3ca; border-left-color:var(--done);} .check .lbl{color:#157a44;}
+
+  /* color codes grid */
+  .codes{display:grid; grid-template-columns:repeat(4,1fr); gap:12px;}
+  @media(max-width:680px){ .codes{grid-template-columns:repeat(2,1fr);} }
+  .code{border-radius:11px; padding:14px; border:1px solid var(--line); background:var(--surface);}
+  .code .bar{height:8px; border-radius:4px; margin-bottom:11px;}
+  .code b{font-family:var(--display); font-size:15px; display:block;}
+  .code span{font-size:13px; color:var(--muted); display:block; margin-top:3px;}
+  .code.g .bar{background:var(--done);} .code.g b{color:var(--done);}
+  .code.b .bar{background:var(--dispatched);} .code.b b{color:var(--dispatched);}
+  .code.y .bar{background:var(--confirmed);} .code.y b{color:#a9760a;}
+  .code.r .bar{background:var(--unconfirmed);} .code.r b{color:var(--unconfirmed);}
+
+  /* ---- DRILL (keystone retrieval game) ---- */
+  .drill{background:linear-gradient(180deg,#142031,#101a27); border:1px solid #25344a; border-radius:16px; padding:24px 24px 22px; color:#fff; box-shadow:var(--shadow);}
+  .drill .top{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;}
+  .drill .top h3{font-family:var(--display); font-size:18px; margin:0; color:#fff;}
+  .drill .score{font-family:var(--mono); font-size:12px; color:#9fb0c2;}
+  .drill .prompt{background:#0d1622; border:1px solid #25344a; border-radius:11px; padding:18px; font-size:16px; min-height:78px; display:flex; align-items:center; line-height:1.45;}
+  .drill .prompt .qn{font-family:var(--mono); font-size:11px; color:#6f8097; margin-right:10px;}
+  .opts{display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin:14px 0 4px;}
+  @media(max-width:560px){ .opts{grid-template-columns:repeat(2,1fr);} }
+  .opts button{font-family:var(--display); font-weight:600; font-size:14px; color:#fff; border:2px solid transparent; border-radius:10px; padding:13px 8px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .1s, filter .15s;}
+  .opts button .s{width:13px; height:13px; border-radius:3px; background:rgba(255,255,255,.85);}
+  .opts button:hover{transform:translateY(-1px); filter:brightness(1.08);}
+  .opts button:focus-visible{outline:2px solid #fff; outline-offset:2px;}
+  .opts button:disabled{cursor:default; opacity:.55; transform:none;}
+  .opts button.green{background:var(--done);} .opts button.blue{background:var(--dispatched);}
+  .opts button.yellow{background:var(--confirmed); color:#3a2a04;} .opts button.yellow .s{background:#3a2a04;}
+  .opts button.red{background:var(--unconfirmed);}
+  .opts button.correct{box-shadow:0 0 0 3px rgba(255,255,255,.5);}
+  .opts button.wrong{filter:grayscale(.5) brightness(.7);}
+  .drill .fb{margin-top:12px; border-radius:10px; padding:13px 15px; font-size:14px; display:none;}
+  .drill .fb.show{display:block;}
+  .drill .fb.ok{background:rgba(30,158,90,.16); border:1px solid rgba(30,158,90,.5); color:#bdf0d3;}
+  .drill .fb.no{background:rgba(224,83,61,.16); border:1px solid rgba(224,83,61,.5); color:#fbcabf;}
+  .drill .fb b{color:#fff;}
+  .drill .next{margin-top:14px; display:flex; justify-content:flex-end;}
+  .drill .next button{font-family:var(--mono); font-size:13px; font-weight:700; background:#fff; color:var(--ink); border:none; border-radius:9px; padding:10px 18px; cursor:pointer;}
+  .drill .next button:hover{background:#e4e9f0;}
+  .drill .next button:focus-visible{outline:2px solid var(--dispatched); outline-offset:2px;}
+  .drill .done-screen{text-align:center; padding:14px 0 4px;}
+  .drill .done-screen .big{font-family:var(--display); font-size:34px; font-weight:700;}
+  .drill .done-screen .msg{color:#c4cdd9; font-size:14px; margin:6px 0 16px;}
+
+  /* ---- RECALL (tap to reveal) ---- */
+  .recall{border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:0; margin:16px 0; overflow:hidden;}
+  .recall>button{width:100%; text-align:left; background:#f7f9fc; border:none; border-left:5px solid var(--confirmed); padding:15px 17px; cursor:pointer; font-family:var(--body); font-size:15px; font-weight:600; color:var(--text); display:flex; justify-content:space-between; align-items:center; gap:12px;}
+  .recall>button:hover{background:#eef2f8;}
+  .recall>button:focus-visible{outline:2px solid var(--confirmed); outline-offset:-2px;}
+  .recall>button .q::before{content:"Recall · "; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:#a9760a;}
+  .recall>button .chev{font-family:var(--mono); font-size:12px; color:var(--muted); flex:none; transition:transform .2s;}
+  .recall.open>button .chev{transform:rotate(90deg);}
+  .recall .ans{max-height:0; overflow:hidden; transition:max-height .25s ease;}
+  .recall .ans .inner{padding:0 17px 16px; font-size:14.5px; color:var(--text);}
+  .recall .ans .inner::before{content:"Answer"; display:block; font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--done); margin:13px 0 6px;}
+
+  /* ---- SCENARIOS (apply) ---- */
+  .scenarios{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:760px){ .scenarios{grid-template-columns:1fr;} }
+  .scenario{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px; box-shadow:var(--shadow); display:flex; flex-direction:column;}
+  .scenario .sit{font-size:15px; font-weight:500;}
+  .scenario .sit b{font-family:var(--mono); font-size:11px; color:var(--dispatched); display:block; letter-spacing:.5px; text-transform:uppercase; margin-bottom:7px;}
+  .scenario button{margin-top:14px; align-self:flex-start; font-family:var(--mono); font-size:12px; font-weight:700; background:var(--ink); color:#fff; border:none; border-radius:8px; padding:9px 15px; cursor:pointer;}
+  .scenario button:hover{background:var(--ink-2);}
+  .scenario button:focus-visible{outline:2px solid var(--dispatched); outline-offset:2px;}
+  .scenario .move{max-height:0; overflow:hidden; transition:max-height .25s ease;}
+  .scenario .move .inner{margin-top:14px; padding-top:14px; border-top:1px dashed var(--line); font-size:14px;}
+  .scenario .move .inner::before{content:"Your move"; display:block; font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--done); margin-bottom:6px;}
+
+  /* checklist */
+  .checklist{background:var(--ink); color:#fff; border-radius:18px; padding:30px 30px 26px; margin-top:50px;}
+  .checklist h2{font-family:var(--display); font-size:24px; margin:0 0 4px;}
+  .checklist .sub{color:#9fb0c2; font-size:14px; margin:0 0 20px; font-family:var(--mono);}
+  .checklist ul{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:9px 22px;}
+  @media(max-width:680px){ .checklist ul{grid-template-columns:1fr;} }
+  .checklist li{display:flex; gap:12px; align-items:flex-start; padding:11px 13px; background:#1d2937; border:1px solid #2a3a4c; border-radius:10px; cursor:pointer; transition:background .15s; user-select:none;}
+  .checklist li:hover{background:#22344a;}
+  .checklist li .box{width:21px; height:21px; border-radius:6px; border:2px solid #46586d; flex:none; margin-top:1px; display:grid; place-items:center; font-size:13px; color:#0f1822; transition:background .15s, border-color .15s;}
+  .checklist li .txt{font-size:14px; color:#dbe3ec;}
+  .checklist li .txt b{color:#fff; font-family:var(--mono); font-size:12px; margin-right:4px;}
+  .checklist li.done .box{background:var(--done); border-color:var(--done);}
+  .checklist li.done .box::after{content:"✓"; font-weight:700;}
+  .checklist li.done .txt{color:#7f8aa0; text-decoration:line-through; opacity:.7;}
+  .progress{font-family:var(--mono); font-size:12px; color:#9fb0c2; margin-top:18px;}
+
+  /* trainer note */
+  .trainer{margin-top:22px; border:1px dashed #46586d; border-radius:12px; padding:16px 18px; background:#1a2533;}
+  .trainer .lbl{font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:#7fa6f5; margin-bottom:6px; display:flex; align-items:center; gap:8px;}
+  .trainer p{margin:0; color:#cdd6e2; font-size:14px;}
+
+  footer{text-align:center; color:var(--muted); font-size:12.5px; margin-top:34px; font-family:var(--mono);}
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease;}
+  .reveal.in{opacity:1; transform:none;}
+
+  /* print: turn the module into a complete one-look cheat sheet */
+  @media print{
+    *{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
+    body{background:#fff;}
+    .topbar{position:static;}
+    .navlinks,.drill,.scenario button,.recall>button .chev{display:none !important;}
+    .reveal{opacity:1 !important; transform:none !important;}
+    .recall .ans,.scenario .move{max-height:none !important;}
+    .recall>button{cursor:default; background:#fff;}
+    .card,.scenario,.howto,.checklist{break-inside:avoid;}
+    a[href^="http"]::after{content:"";}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="dot" aria-hidden="true"></span>
+      <b>Daily Management</b>
+      <span>PART&nbsp;6 · MANAGER&nbsp;ONLY</span>
+    </div>
+    <nav class="navlinks" aria-label="Sections">
+      <a href="#board">The Board</a>
+      <a href="#drill">Color Drill</a>
+      <a href="#absences">Absences</a>
+      <a href="#sameday">Same-Day</a>
+      <a href="#reassign">Reassign</a>
+      <a href="#reports">Reports</a>
+      <a href="#apply">Scenarios</a>
+      <a href="#checklist">Mastery</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">Running the board</p>
+        <h1>Appointments land on <em>reps</em> — not the other way around.</h1>
+        <p class="lede">Your lead sheet and calendar are now one screen. This module doesn’t just explain it — it makes you practice until it sticks.</p>
+      </div>
+      <div class="board" role="img" aria-label="Example dispatch board showing reps with color-coded appointment blocks from 9 AM to 9 PM.">
+        <div class="board-head"><span>CLASSIC DISPATCH · 9A–9P</span><span class="live"><i></i>LIVE</span></div>
+        <div class="timecols" aria-hidden="true"><span>REP</span><span>9</span><span>11</span><span>1</span><span>3</span><span>5</span><span>7</span></div>
+        <div class="repline"><span class="repname">Dave</span><span class="blk done"></span><span class="slot"></span><span class="blk dispatched span2"></span><span class="blk confirmed"></span></div>
+        <div class="repline"><span class="repname">Maria</span><span class="blk dispatched"></span><span class="blk drive"></span><span class="blk done"></span><span class="slot"></span><span class="blk unconfirmed"></span></div>
+        <div class="repline"><span class="repname">Theo</span><span class="slot"></span><span class="blk confirmed span2"></span><span class="blk dispatched"></span><span class="slot"></span></div>
+        <div class="legend" aria-hidden="true">
+          <span class="item"><span class="sw done"></span>Resulted</span>
+          <span class="item"><span class="sw dispatched"></span>Dispatched</span>
+          <span class="item"><span class="sw confirmed"></span>Confirmed</span>
+          <span class="item"><span class="sw unconfirmed"></span>Unconfirmed</span>
+          <span class="item"><span class="sw drive"></span>Drive time</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW TO USE -->
+  <div class="howto reveal">
+    <h2>How to make this stick</h2>
+    <p>Reading once fades fast. Each section runs a short loop proven to lock skills into memory:</p>
+    <div class="loop">
+      <div class="step learn"><div class="k">1 · Learn</div><p>Read the move and see it on the board.</p></div>
+      <div class="step lp-recall"><div class="k">2 · Recall</div><p>Close the card and answer from memory — that effort is what builds retention.</p></div>
+      <div class="step apply"><div class="k">3 · Apply</div><p>Decide what you’d actually do in a real board scenario.</p></div>
+    </div>
+  </div>
+
+  <!-- 6A THE BOARD -->
+  <section id="board">
+    <div class="sec-head reveal">
+      <span class="sec-num">6A</span>
+      <div>
+        <h2>The board is your lead sheet and calendar in one</h2>
+        <p>This is where you live. It replaces both tools you used to juggle.</p>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <div class="callout note">
+        <div class="lbl"><span class="ic">📋</span>The one idea to hold onto</div>
+        <p>You no longer assign reps to appointments. <strong>Appointments land on reps.</strong> Your “set list” is now purely <strong>rep availability</strong> — who’s free, and when.</p>
+      </div>
+      <ol class="steps">
+        <li>Set your view to <span class="ui">Sales Home Console</span> — you’ll live in the <span class="ui">Classic Dispatch Console</span> and <span class="ui">Reports</span>.</li>
+        <li>Set the board hours to <strong>9 AM–9 PM</strong>. It defaults to 12 AM–12 PM, which shrinks everything — and you don’t run appointments at midnight.</li>
+      </ol>
+    </div>
+
+    <div class="card reveal">
+      <h3>The colors are the whole language of the board <span class="tag">learn this first</span></h3>
+      <p style="margin-top:-4px;color:var(--muted);font-size:14.5px;">Every block is one lead. Its color tells you exactly where it stands. Read these, then drill them below.</p>
+      <div class="codes">
+        <div class="code g"><div class="bar"></div><b>Green</b><span>Resulted — sale <em>or</em> demo-no-sale. Green means <strong>done</strong>, not sold.</span></div>
+        <div class="code b"><div class="bar"></div><b>Blue</b><span>Dispatched — sent to a rep, appointment issued, not yet run.</span></div>
+        <div class="code y"><div class="bar"></div><b>Yellow</b><span>Confirmed lead — but not yet dispatched to a rep.</span></div>
+        <div class="code r"><div class="bar"></div><b>Red / Orange</b><span>Unconfirmed — still needs confirming.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRILL -->
+  <section id="drill">
+    <div class="card reveal" style="padding:0; background:transparent; border:none; box-shadow:none;">
+      <div class="drill">
+        <div class="top">
+          <h3>🎯 Color drill — name the status</h3>
+          <span class="score" id="score" aria-live="polite">0 / 0</span>
+        </div>
+        <div id="quiz">
+          <div class="prompt"><span id="promptText"><span class="qn">Q1.</span>Tap “Start” to begin reading the board from memory.</span></div>
+          <div class="opts" id="opts">
+            <button class="green" data-c="green" disabled><span class="s"></span>Green</button>
+            <button class="blue" data-c="blue" disabled><span class="s"></span>Blue</button>
+            <button class="yellow" data-c="yellow" disabled><span class="s"></span>Yellow</button>
+            <button class="red" data-c="red" disabled><span class="s"></span>Red</button>
+          </div>
+          <div class="fb" id="fb" role="status" aria-live="polite"></div>
+          <div class="next"><button id="nextBtn">Start drill</button></div>
+        </div>
+        <div class="done-screen" id="doneScreen" style="display:none;">
+          <div class="big" id="finalScore"></div>
+          <div class="msg" id="finalMsg"></div>
+          <div class="next" style="justify-content:center;"><button id="againBtn">Run it again</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <h3>Live accountability</h3>
+      <ol class="steps">
+        <li>Double-click a lead → it opens the opportunity.</li>
+        <li>Check the <span class="ui">Sales Completion</span> bar. <strong>86%</strong> means everything’s done except the signed contract.</li>
+        <li>You can even preview the contract amount <em>before</em> it’s officially a sale.</li>
+      </ol>
+      <div class="callout tip">
+        <div class="lbl"><span class="ic">💡</span>Pro tip</div>
+        <p>86% <strong>and</strong> a contract amount showing? That deal is closing. Stop worrying about whether the rep makes his next appointment.</p>
+      </div>
+
+      <div class="recall">
+        <button type="button" aria-expanded="false"><span class="q">A rep sits at 86% with a contract amount visible. What does that tell you, and what should you stop doing?</span><span class="chev" aria-hidden="true">▶</span></button>
+        <div class="ans"><div class="inner">The deal is closing. Everything’s complete except the signed contract — so stop worrying about whether he makes his next appointment and spend your attention elsewhere.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6B ABSENCES -->
+  <section id="absences">
+    <div class="sec-head reveal">
+      <span class="sec-num">6B</span>
+      <div><h2>Availability &amp; absences</h2><p>No runs, no set lists — you just open and close reps’ time.</p></div>
+    </div>
+
+    <div class="card reveal">
+      <h3>Recurring absence <span class="tag">repeats weekly</span></h3>
+      <ol class="steps">
+        <li>Click the rep as a resource → <span class="ui">New Recurring Absence</span>.</li>
+        <li>Set the unavailable window (e.g. Friday 12:00 AM–12:00 PM).</li>
+        <li>Set recurrence to <span class="ui">Weeks</span> → choose the day(s), like Friday.</li>
+        <li>Set an end date as far out as you want → <span class="ui">Save</span>.</li>
+      </ol>
+    </div>
+
+    <div class="card reveal">
+      <h3>Quick-drag absence <span class="tag">one-off</span></h3>
+      <ol class="steps">
+        <li>On the rep, open the drop-down → set hours to block (e.g. 4 hours, 5–9 PM). He gets no more appointments in that window.</li>
+        <li>To free him again: right-click → delete the absence.</li>
+      </ol>
+    </div>
+
+    <div class="card reveal">
+      <h3>Max appointments per day</h3>
+      <ol class="steps">
+        <li>Same place as the recurring absence → <span class="ui">Number of max appointments per day</span> → set <strong>0–6</strong> per rep.</li>
+      </ol>
+      <div class="callout tip">
+        <div class="lbl"><span class="ic">💡</span>Pro tip</div>
+        <p>Give lower performers fewer max appointments and top performers more. Optimization then hands your best reps more leads automatically. <em>Most of the best, less of the rest.</em></p>
+      </div>
+      <div class="recall">
+        <button type="button" aria-expanded="false"><span class="q">Where do you set max appointments per day, what’s the range, and how should it differ across performers?</span><span class="chev" aria-hidden="true">▶</span></button>
+        <div class="ans"><div class="inner">Same panel as the recurring absence; range is <strong>0–6</strong> per rep. Set top performers higher and lower performers lower, so optimization routes more leads to your best people.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6C SAME-DAY -->
+  <section id="sameday">
+    <div class="sec-head reveal">
+      <span class="sec-num">6C</span>
+      <div><h2>Same-day dispatch</h2><p>The system checks drive time for you — the black striped bars show travel from the rep’s last stop (or home if he has none).</p></div>
+    </div>
+
+    <div class="card reveal">
+      <ol class="steps">
+        <li>Build a same-day hit list by blocking reps who can’t take back-to-backs — the night before or first thing. Open them up if they get ahead.</li>
+        <li><strong>Dispatch one:</strong> right-click the lead → change status to <span class="ui">Dispatched</span>.</li>
+        <li><strong>Dispatch several:</strong> click <span class="ui">Dispatch</span> → select service territory → dispatch. Anything already completed won’t re-dispatch. The lead turns <strong style="color:var(--dispatched)">blue</strong>.</li>
+      </ol>
+      <div class="callout note">
+        <div class="lbl"><span class="ic">📋</span>Why this matters</div>
+        <p>A dispatched same-day pings the rep’s iPad bell and emails you — but there’s <strong>no confirm button</strong>; reps just show up. If a rep is mid-pitch and not looking at the iPad, a <strong>text is the safety net</strong>. Keep texting until they’re used to it.</p>
+      </div>
+      <div class="callout tip">
+        <div class="lbl"><span class="ic">💡</span>Pro tip — push a rep mid-day</div>
+        <p>Right-click the lead → <span class="ui">Chatter</span> → type a message (“hurry up”). It lands on his bell icon as a push notification.</p>
+      </div>
+      <div class="recall">
+        <button type="button" aria-expanded="false"><span class="q">You dispatched a same-day and the rep got the bell notification. Are you done?</span><span class="chev" aria-hidden="true">▶</span></button>
+        <div class="ans"><div class="inner">No. There’s no confirm button and the rep may be mid-pitch, not looking at the iPad. Text him anyway — that text is your safety net.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6D REASSIGN -->
+  <section id="reassign">
+    <div class="sec-head reveal">
+      <span class="sec-num">6D</span>
+      <div><h2>Assigning &amp; re-assigning leads</h2><p>Move work between reps without losing the customer.</p></div>
+    </div>
+
+    <div class="card reveal">
+      <div class="callout warn">
+        <div class="lbl"><span class="ic">⚠️</span>Watch out — the costliest mistake</div>
+        <p>Unscheduling does <strong>not</strong> cancel on the homeowner — it only removes the lead from the rep. The appointment still stands. Get unscheduled leads back on a rep <strong>ASAP</strong>; leave them off and the system will scatter them.</p>
+      </div>
+      <ol class="steps">
+        <li><strong>Free a lead:</strong> unschedule the appointment so it’s available for reassignment.</li>
+        <li><strong>Auto-assign:</strong> select unscheduled leads → <span class="ui">Schedule</span> (it books the service appointments for you).</li>
+        <li><strong>Hand-assign:</strong> drag an unscheduled lead onto a rep by area knowledge. A lead with a scheduled date can’t be dragged — unschedule it first.</li>
+      </ol>
+      <div class="callout tip">
+        <div class="lbl"><span class="ic">💡</span>Pro tip — sort by rep score</div>
+        <p>Once enabled, sort the rep list by score so your best reps sit on top. Drag leads upward instead of guessing. (Until then the list is alphabetical.)</p>
+      </div>
+      <div class="recall">
+        <button type="button" aria-expanded="false"><span class="q">You unschedule a lead to move it. Did the homeowner’s appointment get cancelled — and what’s the risk if you wait?</span><span class="chev" aria-hidden="true">▶</span></button>
+        <div class="ans"><div class="inner">No — the appointment with the customer still stands; unscheduling only pulls the lead off the rep. If you leave it unassigned, the system will scatter it. Reassign fast (Schedule or drag).</div></div>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <h3>Maps</h3>
+      <ol class="steps">
+        <li><strong>Per rep:</strong> click the rep → see total work time, travel time, and violations → click <span class="ui">Map</span> for the route between appointments.</li>
+        <li><strong>Main map:</strong> see where every rep lives, where the office is, and where each lead sits — dispatched or not.</li>
+      </ol>
+      <div class="callout note">
+        <div class="lbl"><span class="ic">📋</span>Cross-office territories</div>
+        <p>Reps can carry secondary territories. Drag any lead onto a rep and the system routes it to the right install team and blocks the right territory — no matter which office the lead belongs to.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6E REPORTS -->
+  <section id="reports">
+    <div class="sec-head reveal">
+      <span class="sec-num">6E</span>
+      <div><h2>The reports you live in</h2><p>Find them under <span class="ui">All Folders</span>. Two carry the day.</p></div>
+    </div>
+
+    <div class="card reveal">
+      <h3>The live “lead cheat” review report <span class="tag">your daily read</span></h3>
+      <p style="margin-top:-4px;color:var(--muted);font-size:14.5px;">One screenshot tells you the whole business.</p>
+      <ol class="steps">
+        <li><strong>Retail vs. Contract Amount</strong> = quoted price vs. what the rep actually offered. A gap (say $8,000 retail, $5,900 last price) means he didn’t go to cost on the way out, or built the job wrong — a coaching moment.</li>
+        <li><strong>Missing contract amount on a sale</strong> = the rep didn’t sync his quote. Text him: “sync your quote.”</li>
+        <li><strong>Rehash from the report:</strong> click the opportunity (or hover the person account) → call the rep → create the rehash right there.</li>
+      </ol>
+      <div class="recall">
+        <button type="button" aria-expanded="false"><span class="q">A job shows $8,000 retail but a $5,900 last price. What does the gap mean — and what about a sale with no contract amount at all?</span><span class="chev" aria-hidden="true">▶</span></button>
+        <div class="ans"><div class="inner">The price gap means the rep didn’t go to cost on the way out, or built the job wrong — coach it. A sale with no contract amount means he didn’t sync his quote → text him “sync your quote.”</div></div>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <h3>The install spreadsheet <span class="tag">chase the gaps</span></h3>
+      <ol class="steps">
+        <li>Scan for any job <strong>missing a Scheduled Install Start</strong> → click the link → chase it (call the customer, pull it forward).</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- APPLY -->
+  <section id="apply">
+    <div class="sec-head reveal">
+      <span class="sec-num">▶</span>
+      <div><h2>Apply it — what’s your move?</h2><p>This is where the board really lives. Decide first, then reveal.</p></div>
+    </div>
+    <div class="scenarios reveal">
+      <div class="scenario">
+        <div class="sit"><b>Scenario A</b>It’s 2 PM. A rep you blocked this morning for back-to-backs has finished early and is running ahead of schedule.</div>
+        <button type="button">Reveal the move</button>
+        <div class="move"><div class="inner">Open him back up. Delete the block so same-days and optimization can flow more leads to him while he’s ahead.</div></div>
+      </div>
+      <div class="scenario">
+        <div class="sit"><b>Scenario B</b>A hot lead is sitting on a struggling rep. You want your closer on it — without cancelling on the homeowner.</div>
+        <button type="button">Reveal the move</button>
+        <div class="move"><div class="inner">Unschedule it (that frees the rep, not the homeowner — the appointment still stands), then drag it onto the closer or hit Schedule. Do it fast so it doesn’t scatter.</div></div>
+      </div>
+      <div class="scenario">
+        <div class="sit"><b>Scenario C</b>Your install spreadsheet shows a job with a blank Scheduled Install Start.</div>
+        <button type="button">Reveal the move</button>
+        <div class="move"><div class="inner">Click the opportunity link, call the customer, and pull the install date forward. Don’t let it sit.</div></div>
+      </div>
+      <div class="scenario">
+        <div class="sit"><b>Scenario D</b>A same-day is dispatched, the bell fired on the rep’s iPad — but he’s mid-pitch on his current appointment.</div>
+        <button type="button">Reveal the move</button>
+        <div class="move"><div class="inner">Text him. There’s no confirm button, and he may not see the bell. The text is your safety net — keep doing it until it’s habit.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MASTERY -->
+  <section id="checklist">
+    <div class="checklist reveal">
+      <h2>Mastery check</h2>
+      <p class="sub">Tap each one you can do without looking. Anything left unchecked is your next review.</p>
+      <ul id="checks">
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>01</b>Live in Sales Home Console — Dispatch Console + Reports.</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>02</b>Set the board to 9 AM–9 PM.</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>03</b>Name any color instantly: Green resulted · Blue dispatched · Yellow confirmed · Red unconfirmed.</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>04</b>Double-click a lead → read the completion bar + preview contract amount.</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>05</b>Set absences: recurring + quick-drag (and delete them).</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>06</b>Set max appointments 0–6, tuned by performer.</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>07</b>Dispatch a same-day (one or many) — and still text the rep.</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>08</b>Unschedule + reassign fast, knowing it doesn’t cancel on the homeowner.</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>09</b>Read per-rep routes and the main map.</span></li>
+        <li><span class="box" aria-hidden="true"></span><span class="txt"><b>10</b>Use the lead-cheat report to rehash + the install sheet to chase dates.</span></li>
+      </ul>
+      <p class="progress" id="progress">0 of 10 mastered</p>
+
+      <div class="trainer">
+        <div class="lbl"><span>🧑‍🏫</span>For the trainer</div>
+        <p>Don’t explain the colors — point at a blue block and ask the new manager what <em>has</em> and <em>hasn’t</em> happened to that lead yet. When they can teach the board back to you in their own words, they own it.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Part 6 — Daily Management · A crown icon marks an opportunity. Give it a day; it clicks.</footer>
+
+</main>
+
+<script>
+  /* ---------- Color drill ---------- */
+  const PROMPTS = [
+    {t:"A lead was sent to a rep and the appointment is issued, but it hasn’t been run yet.", a:"blue", why:"Dispatched = out to a rep, not yet run."},
+    {t:"The appointment is finished — it was a demo with no sale.", a:"green", why:"Green means resulted (done), not sold. A demo-no-sale is still green."},
+    {t:"A confirmed lead that hasn’t gone out to any rep yet.", a:"yellow", why:"Yellow = confirmed but not dispatched."},
+    {t:"A brand-new lead that still needs confirming.", a:"red", why:"Red / orange = unconfirmed."},
+    {t:"The rep closed the deal and it’s complete.", a:"green", why:"Green = resulted. Sale or no sale, it’s done."},
+    {t:"You just dispatched a same-day to Maria. Her block changes to…", a:"blue", why:"Dispatching turns the lead blue."}
+  ];
+  let order=[], idx=0, correct=0, answered=false;
+  const promptText=document.getElementById('promptText');
+  const opts=document.getElementById('opts');
+  const fb=document.getElementById('fb');
+  const nextBtn=document.getElementById('nextBtn');
+  const scoreEl=document.getElementById('score');
+  const quiz=document.getElementById('quiz');
+  const doneScreen=document.getElementById('doneScreen');
+  const finalScore=document.getElementById('finalScore');
+  const finalMsg=document.getElementById('finalMsg');
+  const againBtn=document.getElementById('againBtn');
+  const optButtons=[...opts.querySelectorAll('button')];
+
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+  function start(){
+    order=shuffle([...Array(PROMPTS.length).keys()]);
+    idx=0; correct=0; answered=false;
+    quiz.style.display=''; doneScreen.style.display='none';
+    scoreEl.textContent='0 / 0';
+    render();
+  }
+  function render(){
+    answered=false;
+    const p=PROMPTS[order[idx]];
+    promptText.innerHTML='<span class="qn">Q'+(idx+1)+'.</span>'+p.t;
+    fb.className='fb'; fb.textContent='';
+    optButtons.forEach(b=>{b.disabled=false; b.classList.remove('correct','wrong');});
+    nextBtn.textContent = (idx===PROMPTS.length-1)?'See results':'Next';
+    nextBtn.dataset.mode='answerneeded';
+  }
+  function choose(color){
+    if(answered) return;
+    answered=true;
+    const p=PROMPTS[order[idx]];
+    optButtons.forEach(b=>{
+      b.disabled=true;
+      if(b.dataset.c===p.a) b.classList.add('correct');
+      else if(b.dataset.c===color) b.classList.add('wrong');
+    });
+    if(color===p.a){ correct++; fb.className='fb ok show'; fb.innerHTML='<b>Correct.</b> '+p.why; }
+    else{ fb.className='fb no show'; fb.innerHTML='<b>Not quite — it’s '+p.a.toUpperCase()+'.</b> '+p.why; }
+    scoreEl.textContent=correct+' / '+(idx+1);
+  }
+  optButtons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.c)));
+  nextBtn.addEventListener('click',()=>{
+    if(nextBtn.textContent==='Start drill'){ start(); return; }
+    if(!answered){ fb.className='fb no show'; fb.innerHTML='<b>Pick a color first</b> — answering from memory is the part that builds retention.'; return; }
+    if(idx===PROMPTS.length-1){ finish(); } else { idx++; render(); }
+  });
+  function finish(){
+    quiz.style.display='none'; doneScreen.style.display='';
+    finalScore.textContent=correct+' / '+PROMPTS.length;
+    const msg = correct===PROMPTS.length ? "Perfect — you read the board on instinct now."
+      : correct>=Math.ceil(PROMPTS.length*0.7) ? "Solid. One more pass and the colors are automatic."
+      : "Worth another run — re-read the four colors above first.";
+    finalMsg.textContent=msg;
+  }
+  againBtn.addEventListener('click',start);
+
+  /* ---------- Recall reveals ---------- */
+  document.querySelectorAll('.recall').forEach(r=>{
+    const btn=r.querySelector('button'), ans=r.querySelector('.ans');
+    if(!btn||!ans) return;
+    btn.addEventListener('click',()=>{
+      const open=r.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open?'true':'false');
+      ans.style.maxHeight = open ? ans.scrollHeight+'px' : '0';
+    });
+  });
+
+  /* ---------- Scenario reveals ---------- */
+  document.querySelectorAll('.scenario').forEach(s=>{
+    const btn=s.querySelector('button'), move=s.querySelector('.move');
+    if(!btn||!move) return;
+    btn.setAttribute('aria-expanded','false');
+    btn.addEventListener('click',()=>{
+      const open=move.style.maxHeight && move.style.maxHeight!=='0px';
+      if(open){ move.style.maxHeight='0'; btn.textContent='Reveal the move'; btn.setAttribute('aria-expanded','false'); }
+      else { move.style.maxHeight=move.scrollHeight+'px'; btn.textContent='Hide'; btn.setAttribute('aria-expanded','true'); }
+    });
+  });
+
+  /* ---------- Checklist ---------- */
+  const items=[...document.querySelectorAll('#checks li')];
+  const progress=document.getElementById('progress');
+  function upd(){progress.textContent=items.filter(i=>i.classList.contains('done')).length+' of '+items.length+' mastered';}
+  items.forEach(li=>{
+    li.setAttribute('role','button'); li.setAttribute('tabindex','0');
+    const t=()=>{li.classList.toggle('done'); upd();};
+    li.addEventListener('click',t);
+    li.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t();}});
+  });
+
+  /* ---------- Reveal on scroll ---------- */
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in')); }
+  else{
+    const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);}});},{threshold:.12, rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+  }
+</script>
+</body>
+</html>
